@@ -175,39 +175,25 @@
       "ethical", "safety", "alignment", "responsible", "accountability",
       "privacy", "human-centered", "human-centred", "policy",
     ];
-    const query = '(cat:cs.AI OR cat:cs.CY OR cat:cs.HC OR cat:cs.LG) AND (' +
-      searchTerms.map((term) => "all:" + term).join(" OR ") + ")";
-    const apiUrl = "https://export.arxiv.org/api/query?" + new URLSearchParams({
-      search_query: query,
-      sortBy: "submittedDate",
-      sortOrder: "descending",
-      max_results: "100",
+    const apiUrl = "https://api.semanticscholar.org/graph/v1/paper/search?" + new URLSearchParams({
+      query: "artificial intelligence society",
+      sort: "publicationDate:desc",
+      limit: "100",
+      fields: "title,abstract,publicationDate,url",
     });
-    const url = "https://api.allorigins.win/raw?url=" + encodeURIComponent(apiUrl);
 
     try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error("Failed to fetch arXiv papers: " + response.status);
+      const response = await fetch(apiUrl);
+      if (!response.ok) throw new Error("Failed to fetch Semantic Scholar papers: " + response.status);
 
-      const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
-      if (xml.querySelector("parsererror")) throw new Error("Invalid arXiv response");
-      const entries = Array.from(xml.getElementsByTagName("entry"));
-      researchPapers = entries
-        .map((entry) => {
-          const getText = (name) => {
-            const element = entry.getElementsByTagName(name)[0];
-            return element ? element.textContent.trim() : "";
-          };
-          const link = Array.from(entry.getElementsByTagName("link"))
-            .find((element) => element.getAttribute("rel") === "alternate");
-          const href = link ? link.getAttribute("href") : "";
-          return {
-            title: getText("title").replace(/\s+/g, " "),
-            summary: getText("summary").replace(/\s+/g, " "),
-            date: getText("published").slice(0, 10),
-            url: /^https?:\/\/arxiv\.org\//i.test(href) ? href.replace(/^http:/i, "https:") : "",
-          };
-        })
+      const data = await response.json();
+      researchPapers = (data.data || [])
+        .map((paper) => ({
+          title: (paper.title || "").trim(),
+          summary: (paper.abstract || "").replace(/\s+/g, " ").trim(),
+          date: paper.publicationDate || "",
+          url: paper.url || "",
+        }))
         .filter((paper) => {
           const text = (paper.title + " " + paper.summary).toLowerCase();
           return paper.title && paper.url && searchTerms.some((term) => text.includes(term));
@@ -215,7 +201,7 @@
         .slice(0, 8);
       researchState = researchPapers.length ? "loaded" : "empty";
     } catch (error) {
-      console.error("Failed to load arXiv papers:", error);
+      console.error("Failed to load Semantic Scholar papers:", error);
       researchPapers = [];
       researchState = "error";
     }

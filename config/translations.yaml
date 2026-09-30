@@ -36,10 +36,10 @@ ro:
     read_more: "Citeste mai mult"
   research:
     heading: "Din lumea AI"
-    intro: "Articole recente de pe arXiv despre inteligenta artificiala si impactul sau asupra societatii."
-    loading: "Se incarca articole recente de pe arXiv..."
+    intro: "Articole recente de pe Semantic Scholar despre inteligenta artificiala si impactul sau asupra societatii."
+    loading: "Se incarca articole recente de pe Semantic Scholar..."
     empty: "Nu am gasit articole recente relevante. Incercati din nou mai tarziu."
-    error: "Articolele nu sunt disponibile momentan. Vizitati arXiv pentru a explora cercetarea."
+    error: "Articolele nu sunt disponibile momentan. Vizitati Semantic Scholar pentru a explora cercetarea."
   contact:
     heading: "Contact"
     email_label: "Email"
@@ -79,10 +79,10 @@ en:
     read_more: "Read more"
   research:
     heading: "From the AI world"
-    intro: "Recent arXiv papers on artificial intelligence and its impact on society."
-    loading: "Loading recent papers from arXiv..."
+    intro: "Recent Semantic Scholar papers on artificial intelligence and its impact on society."
+    loading: "Loading recent papers from Semantic Scholar..."
     empty: "No relevant recent papers found. Please check back later."
-    error: "Papers are temporarily unavailable. Visit arXiv to explore the research."
+    error: "Papers are temporarily unavailable. Visit Semantic Scholar to explore the research."
   contact:
     heading: "Contact"
     email_label: "Email"
