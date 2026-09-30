@@ -11,6 +11,7 @@ ro:
     about: "Despre noi"
     team: "Echipa"
     news: "Noutati"
+    research: "Cercetare AI"
     contact: "Contact"
   about:
     heading: "Despre organizatie"
@@ -33,6 +34,12 @@ ro:
     heading: "Noutati"
     intro: "Ultimele stiri si articole ale asociatiei."
     read_more: "Citeste mai mult"
+  research:
+    heading: "Din lumea AI"
+    intro: "Articole recente de pe arXiv despre inteligenta artificiala si impactul sau asupra societatii."
+    loading: "Se incarca articole recente de pe arXiv..."
+    empty: "Nu am gasit articole recente relevante. Incercati din nou mai tarziu."
+    error: "Articolele nu sunt disponibile momentan. Vizitati arXiv pentru a explora cercetarea."
   contact:
     heading: "Contact"
     email_label: "Email"
@@ -47,6 +54,7 @@ en:
     about: "About"
     team: "Team"
     news: "News"
+    research: "AI research"
     contact: "Contact"
   about:
     heading: "About the organization"
@@ -69,6 +77,12 @@ en:
     heading: "News"
     intro: "The latest news and articles from the association."
     read_more: "Read more"
+  research:
+    heading: "From the AI world"
+    intro: "Recent arXiv papers on artificial intelligence and its impact on society."
+    loading: "Loading recent papers from arXiv..."
+    empty: "No relevant recent papers found. Please check back later."
+    error: "Papers are temporarily unavailable. Visit arXiv to explore the research."
   contact:
     heading: "Contact"
     email_label: "Email"
