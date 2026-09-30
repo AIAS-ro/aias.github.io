@@ -1,0 +1,10 @@
+# General site configuration (non-translatable values).
+contact:
+  email: "contact@aais.ro"
+social:
+  linkedin: ""
+  facebook: ""
+default_language: "ro"
+languages:
+  - ro
+  - en

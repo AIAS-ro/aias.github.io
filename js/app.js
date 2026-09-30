@@ -1,0 +1,193 @@
+/**
+ * AAIS website frontend.
+ * No backend: this script fetches static YAML/JSON files from the server
+ * and renders the page. Requires the site to be served over HTTP(S)
+ * (fetch() does not work when opening index.html directly as a file://).
+ */
+(function () {
+  "use strict";
+
+  const STORAGE_KEY = "aais-lang";
+  let translations = {};
+  let siteConfig = {};
+  let currentLang = "ro";
+
+  async function fetchYaml(path) {
+    const response = await fetch(path, { cache: "no-cache" });
+    if (!response.ok) {
+      throw new Error("Failed to fetch " + path + ": " + response.status);
+    }
+    const text = await response.text();
+    return jsyaml.load(text);
+  }
+
+  function resolveKey(obj, dottedKey) {
+    return dottedKey.split(".").reduce((acc, part) => {
+      return acc && Object.prototype.hasOwnProperty.call(acc, part) ? acc[part] : undefined;
+    }, obj);
+  }
+
+  function translate(key) {
+    const value = resolveKey(translations[currentLang], key);
+    if (value !== undefined) return value;
+    const fallback = resolveKey(translations[siteConfig.default_language], key);
+    return fallback !== undefined ? fallback : key;
+  }
+
+  function applyTranslations() {
+    document.documentElement.lang = currentLang;
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      el.textContent = translate(el.getAttribute("data-i18n"));
+    });
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.getAttribute("data-lang") === currentLang);
+    });
+    renderTeam();
+    renderNews();
+  }
+
+  function setLanguage(lang) {
+    if (!translations[lang]) return;
+    currentLang = lang;
+    localStorage.setItem(STORAGE_KEY, lang);
+    applyTranslations();
+  }
+
+  function initials(name) {
+    return name
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((part) => part[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase();
+  }
+
+  let teamMembers = [];
+  let newsPosts = [];
+
+  function renderTeam() {
+    const container = document.getElementById("team-list");
+    if (!container) return;
+    container.innerHTML = "";
+    teamMembers.forEach((member) => {
+      const data = member[currentLang] || member[siteConfig.default_language] || {};
+      const card = document.createElement("div");
+      card.className = "team-card";
+
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      if (member.photo) {
+        const img = document.createElement("img");
+        img.src = member.photo;
+        img.alt = member.name;
+        avatar.appendChild(img);
+      } else {
+        avatar.textContent = initials(member.name || "?");
+      }
+
+      const name = document.createElement("h3");
+      name.textContent = member.name || "";
+
+      const role = document.createElement("p");
+      role.className = "role";
+      role.textContent = data.role || "";
+
+      const experience = document.createElement("p");
+      experience.className = "experience";
+      experience.textContent = data.experience || "";
+
+      card.appendChild(avatar);
+      card.appendChild(name);
+      card.appendChild(role);
+      card.appendChild(experience);
+      container.appendChild(card);
+    });
+  }
+
+  function renderNews() {
+    const container = document.getElementById("news-list");
+    if (!container) return;
+    container.innerHTML = "";
+    newsPosts.forEach((post) => {
+      const data = post[currentLang] || post[siteConfig.default_language] || {};
+      const card = document.createElement("div");
+      card.className = "news-card";
+
+      const date = document.createElement("div");
+      date.className = "date";
+      date.textContent = post.date || "";
+
+      const title = document.createElement("h3");
+      title.textContent = data.title || "";
+
+      const summary = document.createElement("p");
+      summary.textContent = data.summary || "";
+
+      card.appendChild(date);
+      card.appendChild(title);
+      card.appendChild(summary);
+      container.appendChild(card);
+    });
+  }
+
+  async function loadTeam() {
+    const index = await fetchYaml("team/index.yaml");
+    const files = (index && index.members) || [];
+    teamMembers = await Promise.all(
+      files.map((file) => fetchYaml("team/" + file))
+    );
+  }
+
+  async function loadNews() {
+    const index = await fetchYaml("news/index.yaml");
+    const files = (index && index.posts) || [];
+    newsPosts = await Promise.all(
+      files.map((file) => fetchYaml("news/" + file))
+    );
+    newsPosts.sort((a, b) => (a.date < b.date ? 1 : -1));
+  }
+
+  function setupContact() {
+    const email = siteConfig.contact && siteConfig.contact.email;
+    const link = document.getElementById("contact-email");
+    if (link && email) {
+      link.textContent = email;
+      link.href = "mailto:" + email;
+    }
+  }
+
+  function setupLanguageSwitch() {
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setLanguage(btn.getAttribute("data-lang")));
+    });
+  }
+
+  function detectInitialLanguage() {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored && translations[stored]) return stored;
+    const browserLang = (navigator.language || "").slice(0, 2);
+    if (translations[browserLang]) return browserLang;
+    return siteConfig.default_language || "ro";
+  }
+
+  async function init() {
+    [siteConfig, translations] = await Promise.all([
+      fetchYaml("config/site.yaml"),
+      fetchYaml("config/translations.yaml"),
+    ]);
+
+    await Promise.all([loadTeam(), loadNews()]);
+
+    setupContact();
+    setupLanguageSwitch();
+    currentLang = detectInitialLanguage();
+    applyTranslations();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    init().catch((err) => {
+      console.error("Failed to initialize AAIS site:", err);
+    });
+  });
+})();
