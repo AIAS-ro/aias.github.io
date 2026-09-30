@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Stub "empty person" placeholder avatar, used for team members without a photo. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Placeholder profile picture">
+  <circle cx="32" cy="32" r="32" fill="#c8cfd8" />
+  <circle cx="32" cy="24" r="12" fill="#ffffff" />
+  <path d="M8 58c2-14 14-22 24-22s22 8 24 22z" fill="#ffffff" />
+</svg>

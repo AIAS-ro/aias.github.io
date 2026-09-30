@@ -58,9 +58,17 @@ h1, h2, h3 {
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
   font-weight: 700;
   font-size: 1.1rem;
   color: var(--color-text);
+}
+
+.brand-logo {
+  width: 28px;
+  height: 28px;
 }
 
 .main-nav {
