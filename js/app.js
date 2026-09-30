@@ -77,9 +77,10 @@
 
       const avatar = document.createElement("div");
       avatar.className = "avatar";
-      if (member.photo) {
+      const photoSrc = member.photo || (siteConfig.branding && siteConfig.branding.team_placeholder);
+      if (photoSrc) {
         const img = document.createElement("img");
-        img.src = member.photo;
+        img.src = photoSrc;
         img.alt = member.name;
         avatar.appendChild(img);
       } else {
@@ -148,6 +149,18 @@
     newsPosts.sort((a, b) => (a.date < b.date ? 1 : -1));
   }
 
+  function setupBranding() {
+    const branding = siteConfig.branding || {};
+    const favicon = document.getElementById("favicon");
+    if (favicon && branding.favicon) {
+      favicon.href = branding.favicon;
+    }
+    const logo = document.getElementById("brand-logo");
+    if (logo && branding.logo) {
+      logo.src = branding.logo;
+    }
+  }
+
   function setupContact() {
     const email = siteConfig.contact && siteConfig.contact.email;
     const link = document.getElementById("contact-email");
@@ -179,6 +192,7 @@
 
     await Promise.all([loadTeam(), loadNews()]);
 
+    setupBranding();
     setupContact();
     setupLanguageSwitch();
     currentLang = detectInitialLanguage();

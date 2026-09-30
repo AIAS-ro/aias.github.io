@@ -8,3 +8,9 @@ default_language: "ro"
 languages:
   - ro
   - en
+# Stub brand resources; replace the files under images/ with final assets
+# whenever they become available. See README for details.
+branding:
+  logo: "images/logo.svg"
+  favicon: "images/favicon.svg"
+  team_placeholder: "images/empty-person.svg"

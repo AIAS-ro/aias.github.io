@@ -23,7 +23,10 @@ Then open `http://localhost:8080/index.html`.
   site, or add a new language by adding a new top-level language code with the
   same keys.
 - **General site settings** (contact email, social links, default/available
-  languages): edit `config/site.yaml`.
+  languages, branding assets): edit `config/site.yaml`.
+- **Branding/images**: logo, favicon, and the team placeholder avatar live in
+  `images/` and are referenced via `config/site.yaml`'s `branding` section.
+  Replace the stub SVGs there with final assets when available.
 - **Team**: each team member has their own YAML file in `team/`. To add,
   remove, or reorder team members, edit `team/index.yaml` (the master list of
   files the frontend fetches).
