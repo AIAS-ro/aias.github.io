@@ -175,7 +175,7 @@
       "ethical", "safety", "alignment", "responsible", "accountability",
       "privacy", "human-centered", "human-centred", "policy",
     ];
-    const apiUrl = "https://api.openalex.org/works?" + new URLSearchParams({
+    const apiUrl = "https://api.openalex.org/works?api_key=BNskSGT37xQ7doMGQBOIfK&" + new URLSearchParams({
       search: "artificial intelligence society",
       sort: "publication_date:desc",
       "per-page": "100",
