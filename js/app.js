@@ -177,12 +177,13 @@
     ];
     const query = '(cat:cs.AI OR cat:cs.CY OR cat:cs.HC OR cat:cs.LG) AND (' +
       searchTerms.map((term) => "all:" + term).join(" OR ") + ")";
-    const url = "https://export.arxiv.org/api/query?" + new URLSearchParams({
+    const apiUrl = "https://export.arxiv.org/api/query?" + new URLSearchParams({
       search_query: query,
       sortBy: "submittedDate",
       sortOrder: "descending",
       max_results: "100",
     });
+    const url = "https://api.allorigins.win/raw?url=" + encodeURIComponent(apiUrl);
 
     try {
       const response = await fetch(url);
