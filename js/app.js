@@ -175,24 +175,34 @@
       "ethical", "safety", "alignment", "responsible", "accountability",
       "privacy", "human-centered", "human-centred", "policy",
     ];
-    const apiUrl = "https://api.semanticscholar.org/graph/v1/paper/search?" + new URLSearchParams({
-      query: "artificial intelligence society",
-      sort: "publicationDate:desc",
-      limit: "100",
-      fields: "title,abstract,publicationDate,url",
+    const apiUrl = "https://api.openalex.org/works?" + new URLSearchParams({
+      search: "artificial intelligence society",
+      sort: "publication_date:desc",
+      "per-page": "100",
+      select: "title,abstract_inverted_index,publication_date,doi,id",
+      mailto: (siteConfig.contact && siteConfig.contact.email) || "contact@aais.ro",
     });
 
     try {
       const response = await fetch(apiUrl);
-      if (!response.ok) throw new Error("Failed to fetch Semantic Scholar papers: " + response.status);
+      if (!response.ok) throw new Error("Failed to fetch OpenAlex papers: " + response.status);
 
       const data = await response.json();
-      researchPapers = (data.data || [])
+      researchPapers = (data.results || [])
         .map((paper) => ({
           title: (paper.title || "").trim(),
-          summary: (paper.abstract || "").replace(/\s+/g, " ").trim(),
-          date: paper.publicationDate || "",
-          url: paper.url || "",
+          summary: Object.entries(paper.abstract_inverted_index || {})
+            .reduce((words, [word, positions]) => {
+              positions.forEach((position) => {
+                words[position] = word;
+              });
+              return words;
+            }, [])
+            .join(" ")
+            .replace(/\s+/g, " ")
+            .trim(),
+          date: paper.publication_date || "",
+          url: paper.doi || paper.id || "",
         }))
         .filter((paper) => {
           const text = (paper.title + " " + paper.summary).toLowerCase();
@@ -201,7 +211,7 @@
         .slice(0, 8);
       researchState = researchPapers.length ? "loaded" : "empty";
     } catch (error) {
-      console.error("Failed to load Semantic Scholar papers:", error);
+      console.error("Failed to load OpenAlex papers:", error);
       researchPapers = [];
       researchState = "error";
     }
