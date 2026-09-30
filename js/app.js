@@ -44,6 +44,7 @@
     });
     renderTeam();
     renderNews();
+    renderResearch();
   }
 
   function setLanguage(lang) {
@@ -65,6 +66,8 @@
 
   let teamMembers = [];
   let newsPosts = [];
+  let researchPapers = [];
+  let researchState = "loading";
 
   function renderTeam() {
     const container = document.getElementById("team-list");
@@ -132,6 +135,92 @@
     });
   }
 
+  function renderResearch() {
+    const container = document.getElementById("research-list");
+    const status = document.getElementById("research-status");
+    if (!container || !status) return;
+
+    container.innerHTML = "";
+    status.textContent = researchState === "loaded" ? "" : translate("research." + researchState);
+    researchPapers.forEach((paper) => {
+      const card = document.createElement("article");
+      card.className = "research-card";
+
+      const date = document.createElement("div");
+      date.className = "date";
+      date.textContent = paper.date;
+
+      const title = document.createElement("h3");
+      const link = document.createElement("a");
+      link.href = paper.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = paper.title;
+      title.appendChild(link);
+
+      const summary = document.createElement("p");
+      summary.textContent = paper.summary;
+
+      card.appendChild(date);
+      card.appendChild(title);
+      card.appendChild(summary);
+      container.appendChild(card);
+    });
+  }
+
+  async function loadResearch() {
+    const searchTerms = [
+      "society", "societal", "social", "impact", "trust", "trustworthy",
+      "guardrail", "guardrails", "governance", "fairness", "ethic", "ethics",
+      "ethical", "safety", "alignment", "responsible", "accountability",
+      "privacy", "human-centered", "human-centred", "policy",
+    ];
+    const query = '(cat:cs.AI OR cat:cs.CY OR cat:cs.HC OR cat:cs.LG) AND (' +
+      searchTerms.map((term) => "all:" + term).join(" OR ") + ")";
+    const url = "https://export.arxiv.org/api/query?" + new URLSearchParams({
+      search_query: query,
+      sortBy: "submittedDate",
+      sortOrder: "descending",
+      max_results: "100",
+    });
+
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Failed to fetch arXiv papers: " + response.status);
+
+      const xml = new DOMParser().parseFromString(await response.text(), "application/xml");
+      if (xml.querySelector("parsererror")) throw new Error("Invalid arXiv response");
+      const entries = Array.from(xml.getElementsByTagName("entry"));
+      researchPapers = entries
+        .map((entry) => {
+          const getText = (name) => {
+            const element = entry.getElementsByTagName(name)[0];
+            return element ? element.textContent.trim() : "";
+          };
+          const link = Array.from(entry.getElementsByTagName("link"))
+            .find((element) => element.getAttribute("rel") === "alternate");
+          const href = link ? link.getAttribute("href") : "";
+          return {
+            title: getText("title").replace(/\s+/g, " "),
+            summary: getText("summary").replace(/\s+/g, " "),
+            date: getText("published").slice(0, 10),
+            url: /^https?:\/\/arxiv\.org\//i.test(href) ? href.replace(/^http:/i, "https:") : "",
+          };
+        })
+        .filter((paper) => {
+          const text = (paper.title + " " + paper.summary).toLowerCase();
+          return paper.title && paper.url && searchTerms.some((term) => text.includes(term));
+        })
+        .slice(0, 8);
+      researchState = researchPapers.length ? "loaded" : "empty";
+    } catch (error) {
+      console.error("Failed to load arXiv papers:", error);
+      researchPapers = [];
+      researchState = "error";
+    }
+    renderResearch();
+  }
+
   async function loadTeam() {
     const index = await fetchYaml("team/index.yaml");
     const files = (index && index.members) || [];
@@ -197,6 +286,7 @@
     setupLanguageSwitch();
     currentLang = detectInitialLanguage();
     applyTranslations();
+    loadResearch();
   }
 
   document.addEventListener("DOMContentLoaded", () => {
